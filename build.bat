@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo === ClearSpace build ===
+echo === DiskLens build ===
 
 where python >nul 2>nul
 if errorlevel 1 (
@@ -9,6 +9,8 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+
+python --version
 
 echo Installing requirements...
 python -m pip install --upgrade -r requirements.txt
@@ -18,8 +20,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Building ClearSpace.exe ...
-python -m PyInstaller --noconsole --onefile --name ClearSpace --uac-admin --hidden-import scan_core --hidden-import psutil --clean --noconfirm main.py
+echo Building DiskLens.exe ...
+python -m PyInstaller --noconsole --onefile --name DiskLens --hidden-import scan_core --hidden-import psutil --clean --noconfirm main.py
 if errorlevel 1 (
     echo Build failed.
     pause
@@ -27,6 +29,6 @@ if errorlevel 1 (
 )
 
 echo.
-echo Done. Executable: %~dp0dist\ClearSpace.exe
+echo Done. Executable: %~dp0dist\DiskLens.exe
 pause
 endlocal
