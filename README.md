@@ -23,8 +23,10 @@ The executable is `target\release\disklens.exe`. DiskLens does not need a networ
 - Scans the selected local root on a named background worker, so filesystem I/O does not run on the UI thread.
 - Walks directories concurrently, reports progress as the scan advances, and supports cancellation.
 - Summarizes file and folder counts, bytes, file type categories, skipped entries, and the 200 largest files.
-- Keeps scan results in memory and works offline.
-- Provides Overview, Largest files, File types, Cleanup, Drive health, and Settings screens. Cleanup actions, SMART health, persistence, a directory tree, and the remaining Windows utility pages are still being ported.
+- Provides parallel duplicate hashing, old large file and empty-folder discovery, cleanup target measurement, and reviewed Recycle Bin actions.
+- Samples host CPU, memory, uptime, volumes, and processes on a background worker; process termination requires confirmation and protects common system processes.
+- Records cleanup and process actions locally. Scans stay offline and scan results remain in memory.
+- Rune navigation includes all original feature areas. Windows SMART/startup/cleanup integrations, persistent settings and history, directory tree browsing, wallpaper, monitor and FPS tools, and full auto-care/boost actions are still being ported.
 
 The original Python/PySide6 implementation remains in the repository as a behavior reference while the Rust rewrite reaches feature parity. The scanner is designed to keep the interface responsive and use multiple workers; actual speedup depends on the drive, filesystem, and file count, so no fixed 100× speed claim is made without benchmarks on the same hardware.
 

@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
+mod features;
 mod scanner;
+mod system;
 mod ui;
 
 use rune::AppSpec;
