@@ -1,57 +1,39 @@
 # DiskLens
 
-DiskLens is an offline Windows desktop utility built with Python and PySide6. It scans local drives and provides disk usage, cleanup, and system tools.
+DiskLens is an offline disk usage explorer. The Rust desktop rewrite uses [Rune](https://github.com/anomalyco/rune) for its native UI and a parallel filesystem walker for drive scans.
 
-## Run DiskLens on another Windows PC
+## Build and run
 
-### Option 1: Run the packaged app
+Install the stable Rust toolchain from [rustup.rs](https://rustup.rs/). On Windows, use the default MSVC target and install the Visual Studio C++ Build Tools when rustup requests them.
 
-If you have a `DiskLens.exe` build:
-
-1. Copy `DiskLens.exe` to the other PC (for example, into a `DiskLens` folder on the Desktop).
-2. Double-click `DiskLens.exe` to start it. Windows may show a security prompt for an app copied from another PC; review it and choose **Run** only if you trust the copy.
-3. DiskLens works offline. Scanning protected folders and some Windows cleanup actions may require administrator rights; use the app's administrator option when prompted.
-
-To create the executable from this source, use Option 2 on a Windows PC with Python installed. The build is specific to Windows and is not cross-platform.
-
-### Option 2: Run from source
-
-1. Install **Python 3.11 or newer** from [python.org](https://www.python.org/downloads/windows/). During setup, enable **Add Python to PATH**.
-2. Copy or clone the complete DiskLens project folder onto the PC. Keep all `.py` files and `requirements.txt` together.
-3. Open **Command Prompt** and change to the project folder. For example:
-
-   ```bat
-   cd /d "%USERPROFILE%\Desktop\DiskLens"
-   ```
-
-4. Create and activate a virtual environment:
-
-   ```bat
-   py -3 -m venv .venv
-   .venv\Scripts\activate
-   ```
-
-5. Install the dependencies and start the app:
-
-   ```bat
-   python -m pip install --upgrade pip
-   python -m pip install -r requirements.txt
-   python main.py
-   ```
-
-   The first launch needs an internet connection to download the Python packages. Later launches can be offline: open Command Prompt in the project folder, activate `.venv` with `.venv\Scripts\activate`, then run `python main.py`.
-
-### Build a portable executable
-
-With Python 3.11+ installed and the project folder open in Command Prompt, run:
-
-```bat
-build.bat
+```powershell
+cargo run --release
 ```
 
-The executable is written to `dist\DiskLens.exe`. Copy that executable to the other Windows PC and launch it there. Build it on Windows; the executable is not a macOS or Linux app.
+To create a portable executable:
 
-## Notes
+```powershell
+cargo build --release
+```
 
-- The app stores its settings and local history on each PC; copying the executable does not copy those settings.
-- Some features are limited without administrator rights. Start normally first and use the in-app administrator prompt for actions that need elevation.
+The executable is `target\release\disklens.exe`. DiskLens does not need a network connection at runtime. Cargo needs network access the first time it fetches Rune and the Rust crates pinned in `Cargo.lock`.
+
+## Current Rust build
+
+- Scans the selected local root on a named background worker, so filesystem I/O does not run on the UI thread.
+- Walks directories concurrently, reports progress as the scan advances, and supports cancellation.
+- Summarizes file and folder counts, bytes, file type categories, skipped entries, and the 200 largest files.
+- Keeps scan results in memory and works offline.
+- Provides Overview, Largest files, File types, Cleanup, Drive health, and Settings screens. Cleanup actions, SMART health, persistence, a directory tree, and the remaining Windows utility pages are still being ported.
+
+The original Python/PySide6 implementation remains in the repository as a behavior reference while the Rust rewrite reaches feature parity. The scanner is designed to keep the interface responsive and use multiple workers; actual speedup depends on the drive, filesystem, and file count, so no fixed 100× speed claim is made without benchmarks on the same hardware.
+
+## Development checks
+
+```sh
+cargo fmt --check
+cargo test
+cargo run -- --snap disklens.png --scene overview --size 1180x780
+```
+
+Rune is currently pinned to a specific upstream revision in `Cargo.toml` because Rune is pre-release. Update the revision deliberately and run the checks above before shipping.

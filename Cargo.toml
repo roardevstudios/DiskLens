@@ -1,0 +1,16 @@
+[package]
+name = "disklens"
+version = "0.2.0"
+edition = "2024"
+description = "Fast, offline Windows disk usage explorer"
+
+[dependencies]
+fs2 = "0.4.3"
+ignore = "0.4.24"
+rune = { git = "https://github.com/anomalyco/rune", rev = "62f289c9937e2d771f27555d52579517a1354d0c" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+

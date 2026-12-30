@@ -1,0 +1,4 @@
+/target/
+*.png
+*.json.tmp
+.DS_Store
